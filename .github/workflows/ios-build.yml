@@ -20,6 +20,13 @@ jobs:
         with:
           channel: 'stable'
 
+      - name: gizli.dart dosyasini olustur
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          mkdir -p lib/services
+          echo "const String geminiApiKey = '$GEMINI_API_KEY';" > lib/services/gizli.dart
+
       - name: Paketleri yukle
         run: flutter pub get
 
