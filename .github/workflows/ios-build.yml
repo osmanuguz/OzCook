@@ -1,7 +1,7 @@
 name: iOS Imzasiz IPA Derleme
 
 on:
-  workflow_dispatch: # Sadece GitHub > Actions sekmesinden manuel calistirilir
+  workflow_dispatch:
 
 jobs:
   build-ios:
@@ -9,7 +9,6 @@ jobs:
 
     defaults:
       run:
-        # Eger GitHub reponun ana dizini dogrudan klasik_lezzetler ise burayi "." yap
         working-directory: klasik_lezzetler
 
     steps:
@@ -24,13 +23,25 @@ jobs:
       - name: Paketleri yukle
         run: flutter pub get
 
-      - name: iOS Release (Imzasiz) derle
-        run: flutter build ios --release --no-codesign
+      - name: iOS yapilandirmasini hazirla
+        run: flutter build ios --release --no-codesign --config-only
+
+      - name: Xcode ile imzasiz derle
+        run: |
+          cd ios
+          xcodebuild -workspace Runner.xcworkspace \
+            -scheme Runner \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath ../build/ios \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO
 
       - name: IPA dosyasini paketle
         run: |
           mkdir -p Payload
-          cp -r build/ios/iphoneos/Runner.app Payload/
+          cp -r build/ios/Build/Products/Release-iphoneos/Runner.app Payload/
           zip -r -y OzCook-unsigned.ipa Payload
 
       - name: IPA dosyasini indirilebilir yap
